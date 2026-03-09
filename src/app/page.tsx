@@ -1,308 +1,333 @@
 import SkyAndSea from "@/components/SkyAndSea";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
-export default function V5Page() {
-  return (
-    <main className="relative w-full min-h-dvh overflow-x-hidden">
-      <SkyAndSea />
+const socialLinks = [
+  {
+    href: "https://github.com/srinathv31",
+    label: "GitHub",
+    ariaLabel: "Visit GitHub profile",
+  },
+  {
+    href: "https://linkedin.com/in/srinath-venkatesh/",
+    label: "LinkedIn",
+    ariaLabel: "Visit LinkedIn profile",
+  },
+  {
+    href: "mailto:srinath@srinathvenkatesh.com",
+    label: "Email",
+    ariaLabel: "Send an email",
+  },
+];
 
-      {/* Theme toggle */}
+const projectCards = [
+  {
+    title: "Flagship project goes here",
+    description:
+      "Reserve this for the case study you want to lead with: what it solved, what you built, and why it mattered.",
+    meta: "Featured case study placeholder",
+    href: "#projects",
+  },
+  {
+    title: "Production system or client build",
+    description:
+      "Use this slot for a second proof point with a crisp takeaway, stack, and outcome once the link is ready.",
+    meta: "Project placeholder",
+    href: "#projects",
+  },
+  {
+    title: "Experiment, tool, or AI workflow",
+    description:
+      "A strong place for a smaller project that still shows range, curiosity, or technical depth.",
+    meta: "Project placeholder",
+    href: "#projects",
+  },
+];
+
+const blogCards = [
+  {
+    title: "Essay or teardown title",
+    description:
+      "Add a future article on engineering judgment, AI systems, product thinking, or a lesson from shipping.",
+    meta: "Blog placeholder",
+    href: "#blog",
+  },
+  {
+    title: "Notes from recent work",
+    description:
+      "This can become a short post series, launch note, or field report tied to what you are building now.",
+    meta: "Blog placeholder",
+    href: "#blog",
+  },
+];
+
+const focusAreas = [
+  "Agent-style workflows and tool orchestration",
+  "Evaluation, observability, and system quality",
+  "Product-minded engineering from concept to launch",
+];
+
+const interests = ["Reading", "Exercise", "Travel", "Time with Happy"];
+
+export default function HomePage() {
+  return (
+    <main className="relative min-h-dvh overflow-x-hidden">
+      <SkyAndSea />
+      <div aria-hidden="true" className="page-scrim" />
+
       <div className="fixed top-6 right-6 z-50 animate-fade-up-4">
         <ThemeToggle />
       </div>
 
-      {/* Main content grid */}
-      <div className="relative z-10 min-h-dvh pointer-events-none">
-        {/* Asymmetric layout container */}
-        <div className="grid grid-cols-12 gap-4 min-h-screen px-6 md:px-10 lg:px-16">
-          {/* Left vertical accent line */}
-          <div className="hidden lg:flex col-span-1 items-center justify-center">
-            <div className="w-px h-48 bg-gradient-to-b from-transparent via-[var(--accent)] to-transparent animate-scale-in" />
-          </div>
+      <div className="relative z-10">
+        <section className="px-6 pt-24 pb-16 md:px-10 lg:px-16 lg:pt-28">
+          <div className="mx-auto grid min-h-[calc(100dvh-6rem)] max-w-7xl gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.8fr)] lg:items-end">
+            <div className="section-shell animate-fade-up-1">
+              <span className="section-kicker">Creator and Engineer</span>
 
-          {/* Main content area */}
-          <div className="col-span-12 lg:col-span-7 flex flex-col justify-center py-16 lg:py-0">
-            {/* Small label above name */}
-            <div className="animate-fade-up-1 mb-6">
-              <span
-                className="text-xs tracking-[0.3em] uppercase"
-                style={{
-                  color: "var(--text-muted)",
-                  fontFamily: "var(--font-body)",
-                }}
-              >
-                Creator & Engineer
-              </span>
-            </div>
-
-            {/* Name - editorial style with mixed weights */}
-            <div className="animate-fade-up-2">
               <h1
-                className="text-6xl sm:text-7xl md:text-8xl lg:text-[7rem] xl:text-[8.5rem] leading-[0.9] tracking-tight"
+                className="mt-6 text-6xl leading-[0.92] tracking-tight sm:text-7xl md:text-8xl xl:text-[8.25rem]"
                 style={{ fontFamily: "var(--font-display)" }}
               >
-                <span
-                  className="block font-light italic"
-                  style={{ color: "var(--text-primary)" }}
-                >
+                <span className="block font-light italic text-[var(--text-primary)]">
                   Srinath
                 </span>
-                <span
-                  className="block font-semibold mt-1 md:mt-2"
-                  style={{ color: "var(--accent)" }}
-                >
+                <span className="mt-1 block font-semibold text-[var(--accent)] md:mt-2">
                   Venkatesh
                 </span>
               </h1>
-            </div>
 
-            {/* Decorative horizontal line */}
-            <div className="animate-scale-in mt-10 mb-8 w-24 h-px bg-gradient-to-r from-[var(--accent)] to-transparent" />
+              <div className="mt-8 h-px w-24 bg-gradient-to-r from-[var(--accent)] to-transparent" />
 
-            {/* Bio text - refined typography */}
-            <div className="animate-fade-up-3 max-w-md">
-              <p
-                className="text-xl md:text-2xl leading-relaxed font-light"
-                style={{
-                  color: "var(--text-secondary)",
-                  fontFamily: "var(--font-body)",
-                }}
-              >
-                Building cool things.
-              </p>
-              <p
-                className="text-base md:text-lg mt-3"
-                style={{
-                  color: "var(--text-muted)",
-                  fontFamily: "var(--font-body)",
-                }}
-              >
-                Recently into AI.
-              </p>
-            </div>
+              <div className="mt-8 max-w-2xl space-y-4">
+                <p className="text-xl leading-relaxed text-[var(--text-secondary)] md:text-2xl">
+                  I build thoughtful software systems where engineering,
+                  product, and usability are all part of the same conversation.
+                </p>
+                <p className="max-w-xl text-base leading-8 text-[var(--text-muted)] md:text-lg">
+                  Lately that means AI workflows, analytics, and internal tools
+                  designed to be reliable in production, not just interesting in
+                  a demo.
+                </p>
+              </div>
 
-            {/* Social links - minimal, refined */}
-            <div className="animate-fade-up-4 mt-12 pointer-events-auto">
-              <div className="flex flex-wrap items-center gap-6 md:gap-8">
-                <a
-                  href="https://github.com/srinathv31"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group link-underline flex items-center gap-2 text-sm tracking-wide transition-colors duration-300"
-                  style={{
-                    color: "var(--text-secondary)",
-                    fontFamily: "var(--font-body)",
-                  }}
-                  aria-label="Visit GitHub profile"
-                >
-                  <svg
-                    className="w-4 h-4 transition-transform duration-300 group-hover:scale-110"
-                    style={{ color: "var(--text-muted)" }}
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
+              <div className="mt-10 flex flex-wrap gap-3 pointer-events-auto">
+                {socialLinks.map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    target={link.href.startsWith("http") ? "_blank" : undefined}
+                    rel={
+                      link.href.startsWith("http")
+                        ? "noopener noreferrer"
+                        : undefined
+                    }
+                    aria-label={link.ariaLabel}
+                    className="hero-chip"
                   >
-                    <path
-                      fillRule="evenodd"
-                      d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                  <span className="group-hover:text-[var(--text-primary)] transition-colors">
-                    GitHub
-                  </span>
-                </a>
-
-                <span style={{ color: "var(--text-muted)" }}>/</span>
-
-                <a
-                  href="https://linkedin.com/in/srinath-venkatesh/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group link-underline flex items-center gap-2 text-sm tracking-wide transition-colors duration-300"
-                  style={{
-                    color: "var(--text-secondary)",
-                    fontFamily: "var(--font-body)",
-                  }}
-                  aria-label="Visit LinkedIn profile"
-                >
-                  <svg
-                    className="w-4 h-4 transition-transform duration-300 group-hover:scale-110"
-                    style={{ color: "var(--text-muted)" }}
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-                  </svg>
-                  <span className="group-hover:text-[var(--text-primary)] transition-colors">
-                    LinkedIn
-                  </span>
-                </a>
-
-                <span style={{ color: "var(--text-muted)" }}>/</span>
-
-                <a
-                  href="mailto:srinath@srinathvenkatesh.com"
-                  className="group link-underline flex items-center gap-2 text-sm tracking-wide transition-colors duration-300"
-                  style={{
-                    color: "var(--text-secondary)",
-                    fontFamily: "var(--font-body)",
-                  }}
-                  aria-label="Send an email"
-                >
-                  <svg
-                    className="w-4 h-4 transition-transform duration-300 group-hover:scale-110"
-                    style={{ color: "var(--text-muted)" }}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={1.5}
-                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                    />
-                  </svg>
-                  <span className="group-hover:text-[var(--text-primary)] transition-colors">
-                    Email
-                  </span>
-                </a>
+                    <span>{link.label}</span>
+                    <span aria-hidden="true">-&gt;</span>
+                  </a>
+                ))}
               </div>
             </div>
-          </div>
 
-          {/* Right side - decorative element / future expansion */}
-          <div className="hidden lg:flex col-span-4 items-end justify-end pb-20">
-            <div className="animate-fade-up-4 text-right">
-              <p
-                className="text-xs tracking-widest uppercase"
-                style={{
-                  color: "var(--text-muted)",
-                  fontFamily: "var(--font-body)",
-                }}
+            <aside className="section-shell animate-fade-up-3 lg:mb-8">
+              <span className="section-kicker">Currently focused</span>
+
+              <div className="mt-6 space-y-4">
+                {focusAreas.map((item) => (
+                  <div key={item} className="stat-row">
+                    <span className="stat-dot" aria-hidden="true" />
+                    <p className="text-base leading-7 text-[var(--text-secondary)]">
+                      {item}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-8 rounded-[24px] border border-[color:var(--panel-border)] bg-[color:var(--panel-soft)] p-5">
+                <p className="section-kicker">Base</p>
+                <p className="mt-3 text-2xl text-[var(--text-primary)]">
+                  New York City
+                </p>
+                <p className="mt-2 text-sm leading-6 text-[var(--text-muted)]">
+                  Building modern web products with TypeScript, React, Node.js,
+                  and cloud infrastructure.
+                </p>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section className="px-6 pb-10 md:px-10 lg:px-16">
+          <div className="mx-auto grid max-w-7xl gap-8 xl:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)]">
+            <article className="content-panel">
+              <span className="section-kicker">About</span>
+              <h2
+                className="mt-4 text-4xl font-light text-[var(--text-primary)] md:text-5xl"
+                style={{ fontFamily: "var(--font-display)" }}
               >
-                Based in
-              </p>
-              <p
-                className="text-sm mt-1"
-                style={{
-                  color: "var(--text-secondary)",
-                  fontFamily: "var(--font-body)",
-                }}
+                Clearer structure, stronger signal.
+              </h2>
+
+              <div className="mt-8 max-w-3xl space-y-6 text-lg leading-8 text-[var(--text-secondary)]">
+                <p>
+                  I&apos;m an engineer who enjoys building intuitive,
+                  production-ready software. The work I like most sits at the
+                  intersection of engineering rigor, product thinking, and a
+                  polished user experience.
+                </p>
+                <p>
+                  I spend most of my time with TypeScript, Node.js, React, and
+                  cloud systems, but I care just as much about deciding what
+                  should be built, how it should be evaluated, and whether it is
+                  actually useful once it ships.
+                </p>
+                <p>
+                  Recently, I&apos;ve been focused on AI systems with real
+                  operational requirements: orchestration, evaluation,
+                  observability, and security that hold up outside the lab.
+                </p>
+              </div>
+            </article>
+
+            <aside className="content-panel">
+              <span className="section-kicker">Outside the code</span>
+              <h2
+                className="mt-4 text-3xl font-light text-[var(--text-primary)] md:text-4xl"
+                style={{ fontFamily: "var(--font-display)" }}
               >
-                New York City
+                The human part stays in frame.
+              </h2>
+
+              <div className="mt-8">
+                <p className="text-sm uppercase tracking-[0.25em] text-[var(--text-muted)]">
+                  What I value in projects
+                </p>
+                <ul className="mt-5 space-y-4 text-base leading-7 text-[var(--text-secondary)]">
+                  <li className="stat-row">
+                    <span className="stat-dot" aria-hidden="true" />
+                    <span>Strong product judgment, not just technical depth</span>
+                  </li>
+                  <li className="stat-row">
+                    <span className="stat-dot" aria-hidden="true" />
+                    <span>Fast iteration with quality guardrails in place</span>
+                  </li>
+                  <li className="stat-row">
+                    <span className="stat-dot" aria-hidden="true" />
+                    <span>Systems that remain explainable under real use</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="mt-10">
+                <p className="text-sm uppercase tracking-[0.25em] text-[var(--text-muted)]">
+                  Away from work
+                </p>
+                <div className="mt-5 flex flex-wrap gap-3">
+                  {interests.map((interest) => (
+                    <span key={interest} className="hero-chip">
+                      {interest}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="projects" className="px-6 py-12 md:px-10 lg:px-16">
+          <div className="mx-auto max-w-7xl">
+            <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-2xl">
+                <span className="section-kicker">Recent projects</span>
+                <h2
+                  className="mt-4 text-4xl font-light text-[var(--text-primary)] md:text-5xl"
+                  style={{ fontFamily: "var(--font-display)" }}
+                >
+                  Space reserved for the work you want people to remember.
+                </h2>
+              </div>
+              <p className="max-w-md text-base leading-7 text-[var(--text-muted)]">
+                These cards are ready for real case study links when you have
+                them. For now they establish the hierarchy and visual weight.
               </p>
             </div>
-          </div>
-        </div>
-      </div>
 
-      {/* Mock content sections for scroll testing */}
-      <div className="relative z-10 px-6 md:px-10 lg:px-16 pb-24">
-        {/* About Section */}
-        <section className="py-24 border-t border-[var(--text-muted)]/20">
-          <h2
-            className="text-3xl md:text-4xl font-light mb-12"
-            style={{
-              color: "var(--text-primary)",
-              fontFamily: "var(--font-display)",
-            }}
-          >
-            About Me 👋
-          </h2>
-          <div className="max-w-2xl">
-            <p
-              className="text-lg leading-relaxed mb-6"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              I&apos;m an engineer who enjoys building intuitive and efficient
-              software solutions. My work lives at the intersection of
-              engineering, product thinking, and creativity, putting user
-              experience first.
-            </p>
-            <p
-              className="text-lg leading-relaxed mb-6"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              I spend most of my time working with TypeScript, Node.js, React,
-              and modern cloud infrastructure, but I&apos;m just as interested
-              in why something should be built as in how. I like projects where
-              I can take an idea from a rough concept to a polished,
-              production-ready solution.
-            </p>
-            <p
-              className="text-lg leading-relaxed mb-6"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              Recently, I&apos;ve been focused on AI: creating agent-style
-              workflows, analytics, and internal tools that turn complex
-              information into reliable, usable outputs. I approach AI with a
-              production mindset, caring about orchestration, evaluation,
-              observability, and security, so systems are trustworthy,
-              explainable, and actually useful.
-            </p>
-
-            <ul
-              className="text-lg leading-relaxed space-y-3 ml-6 mb-8"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              <li className="flex items-start gap-3">
-                <span className="text-xl">🤖</span>
-                <span>Designing AI agents and tool-driven workflows</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="text-xl">📊</span>
-                <span>
-                  Building analytics and evaluations to measure quality
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="text-xl">🔍</span>
-                <span>
-                  Implementing observability, guardrails, and safety controls
-                </span>
-              </li>
-            </ul>
-            <div>
-              <p
-                className="text-lg leading-relaxed mb-4"
-                style={{ color: "var(--text-secondary)" }}
-              >
-                Outside of technology, I like to:
-              </p>
-              <ul
-                className="text-lg leading-relaxed space-y-3 ml-6"
-                style={{ color: "var(--text-secondary)" }}
-              >
-                <li className="flex items-start gap-3">
-                  <span className="text-xl">📚</span>
-                  <span>Read</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="text-xl">💪</span>
-                  <span>Exercise</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="text-xl">✈️</span>
-                  <span>Travel</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="text-xl">🐾</span>
-                  <span>Spend time with my friend, Happy</span>
-                </li>
-              </ul>
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {projectCards.map((card, index) => (
+                <a
+                  key={card.title}
+                  href={card.href}
+                  className={`spotlight-card ${index === 0 ? "md:col-span-2 xl:col-span-2 spotlight-card-feature" : ""}`}
+                >
+                  <span className="section-kicker">{card.meta}</span>
+                  <h3
+                    className="mt-5 text-3xl font-light text-[var(--text-primary)]"
+                    style={{ fontFamily: "var(--font-display)" }}
+                  >
+                    {card.title}
+                  </h3>
+                  <p className="mt-4 max-w-xl text-base leading-7 text-[var(--text-secondary)]">
+                    {card.description}
+                  </p>
+                  <div className="mt-8 flex items-center justify-between text-sm uppercase tracking-[0.2em] text-[var(--text-muted)]">
+                    <span>Placeholder link</span>
+                    <span aria-hidden="true">View work -&gt;</span>
+                  </div>
+                </a>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* Footer */}
-        <footer className="py-12 border-t border-[var(--text-muted)]/20 text-center">
-          <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-            © 2026 Srinath Venkatesh. All rights reserved.
-          </p>
+        <section id="blog" className="px-6 pt-8 pb-16 md:px-10 lg:px-16 lg:pb-20">
+          <div className="mx-auto max-w-7xl">
+            <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-2xl">
+                <span className="section-kicker">From the blog</span>
+                <h2
+                  className="mt-4 text-4xl font-light text-[var(--text-primary)] md:text-5xl"
+                  style={{ fontFamily: "var(--font-display)" }}
+                >
+                  A second spotlight area for writing, notes, or essays.
+                </h2>
+              </div>
+              <p className="max-w-md text-base leading-7 text-[var(--text-muted)]">
+                Kept slightly quieter than projects so the writing section is
+                visible without competing for first attention.
+              </p>
+            </div>
+
+            <div className="grid gap-5 lg:grid-cols-2">
+              {blogCards.map((card) => (
+                <a key={card.title} href={card.href} className="spotlight-card">
+                  <span className="section-kicker">{card.meta}</span>
+                  <h3
+                    className="mt-5 text-3xl font-light text-[var(--text-primary)]"
+                    style={{ fontFamily: "var(--font-display)" }}
+                  >
+                    {card.title}
+                  </h3>
+                  <p className="mt-4 max-w-xl text-base leading-7 text-[var(--text-secondary)]">
+                    {card.description}
+                  </p>
+                  <div className="mt-8 flex items-center justify-between text-sm uppercase tracking-[0.2em] text-[var(--text-muted)]">
+                    <span>Placeholder link</span>
+                    <span aria-hidden="true">Read note -&gt;</span>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <footer className="px-6 pb-12 md:px-10 lg:px-16">
+          <div className="mx-auto max-w-7xl border-t border-[color:var(--panel-border)] pt-6 text-center">
+            <p className="text-sm text-[var(--text-muted)]">
+              © 2026 Srinath Venkatesh. All rights reserved.
+            </p>
+          </div>
         </footer>
       </div>
     </main>
