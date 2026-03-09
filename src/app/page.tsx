@@ -200,19 +200,24 @@ export default function V5Page() {
         </div>
       </div>
 
-      {/* Mock content sections for scroll testing */}
-      <div className="relative z-10 px-6 md:px-10 lg:px-16 pb-24">
+      {/* Gradient transition from hero to content */}
+      <div className="hero-content-transition relative z-10 h-32 -mt-32" />
+
+      {/* Content sections */}
+      <div className="relative z-10 px-6 md:px-10 lg:px-16 pb-24 space-y-16">
         {/* About Section */}
-        <section className="py-24 border-t border-[var(--text-muted)]/20">
-          <h2
-            className="text-3xl md:text-4xl font-light mb-12"
-            style={{
-              color: "var(--text-primary)",
-              fontFamily: "var(--font-display)",
-            }}
-          >
-            About Me 👋
-          </h2>
+        <section className="content-card p-8 md:p-12 max-w-4xl mx-auto">
+          <div className="section-accent-bar">
+            <h2
+              className="text-3xl md:text-4xl font-light mb-12"
+              style={{
+                color: "var(--text-primary)",
+                fontFamily: "var(--font-display)",
+              }}
+            >
+              About Me 👋
+            </h2>
+          </div>
           <div className="max-w-2xl">
             <p
               className="text-lg leading-relaxed mb-6"
@@ -298,8 +303,154 @@ export default function V5Page() {
           </div>
         </section>
 
+        {/* Featured Projects Section */}
+        <section className="max-w-4xl mx-auto">
+          <div className="section-accent-bar mb-8">
+            <h2
+              className="text-3xl md:text-4xl font-light"
+              style={{
+                color: "var(--text-primary)",
+                fontFamily: "var(--font-display)",
+              }}
+            >
+              Featured Projects
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {/* TODO: Replace with real project data */}
+            {[
+              {
+                category: "AI / Agents",
+                title: "Project Alpha",
+                description:
+                  "An intelligent agent workflow that orchestrates multi-step tasks with built-in evaluation and safety controls.",
+              },
+              {
+                category: "Web App",
+                title: "Project Beta",
+                description:
+                  "A full-stack application with real-time collaboration features and a polished, responsive interface.",
+              },
+              {
+                category: "Developer Tool",
+                title: "Project Gamma",
+                description:
+                  "A CLI tool that streamlines development workflows with smart defaults and extensible plugin architecture.",
+              },
+            ].map((project) => (
+              <a
+                key={project.title}
+                href="#" // TODO: Replace with real project URL
+                className="content-card-subtle card-hover block p-6 pointer-events-auto"
+              >
+                {/* Skeleton image placeholder */}
+                <div className="skeleton-pulse w-full h-36 mb-4" />
+                <span
+                  className="text-xs tracking-[0.2em] uppercase"
+                  style={{
+                    color: "var(--accent)",
+                    fontFamily: "var(--font-body)",
+                  }}
+                >
+                  {project.category}
+                </span>
+                <h3
+                  className="text-xl font-medium mt-2 mb-2"
+                  style={{
+                    color: "var(--text-primary)",
+                    fontFamily: "var(--font-display)",
+                  }}
+                >
+                  {project.title}
+                </h3>
+                <p
+                  className="text-sm leading-relaxed"
+                  style={{ color: "var(--text-muted)" }}
+                >
+                  {project.description}
+                </p>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        {/* Recent Writing Section */}
+        <section className="content-card p-8 md:p-12 max-w-4xl mx-auto">
+          <div className="section-accent-bar">
+            <h2
+              className="text-3xl md:text-4xl font-light mb-10"
+              style={{
+                color: "var(--text-primary)",
+                fontFamily: "var(--font-display)",
+              }}
+            >
+              Recent Writing
+            </h2>
+          </div>
+          <div className="space-y-8">
+            {/* TODO: Replace with real blog post data */}
+            {[
+              {
+                title: "Building Reliable AI Agent Workflows",
+                date: "Mar 2026",
+                excerpt:
+                  "Lessons learned from designing agent-style systems that are trustworthy, observable, and production-ready.",
+              },
+              {
+                title: "The Case for Simplicity in Software",
+                date: "Feb 2026",
+                excerpt:
+                  "Why the best engineering decisions often involve removing complexity rather than adding it.",
+              },
+              {
+                title: "WebGL Particles and Creative Coding",
+                date: "Jan 2026",
+                excerpt:
+                  "A deep dive into the SkyAndSea animation, from constellation networks to interactive particle systems.",
+              },
+            ].map((post) => (
+              <a
+                key={post.title}
+                href="#" // TODO: Replace with real blog post URL
+                className="group block pointer-events-auto"
+              >
+                <div className="flex items-baseline justify-between gap-4 mb-1">
+                  <h3
+                    className="text-lg font-medium group-hover:text-[var(--accent)] transition-colors duration-300"
+                    style={{
+                      color: "var(--text-primary)",
+                      fontFamily: "var(--font-display)",
+                    }}
+                  >
+                    {post.title}
+                  </h3>
+                  <span
+                    className="text-xs shrink-0 tracking-wide"
+                    style={{
+                      color: "var(--text-muted)",
+                      fontFamily: "var(--font-body)",
+                    }}
+                  >
+                    {post.date}
+                  </span>
+                </div>
+                <p
+                  className="text-sm leading-relaxed"
+                  style={{ color: "var(--text-muted)" }}
+                >
+                  {post.excerpt}
+                </p>
+                <div
+                  className="mt-2 h-px w-0 group-hover:w-full transition-all duration-500 ease-out"
+                  style={{ background: "var(--accent)" }}
+                />
+              </a>
+            ))}
+          </div>
+        </section>
+
         {/* Footer */}
-        <footer className="py-12 border-t border-[var(--text-muted)]/20 text-center">
+        <footer className="content-card-subtle py-8 px-6 text-center max-w-4xl mx-auto">
           <p className="text-sm" style={{ color: "var(--text-muted)" }}>
             © 2026 Srinath Venkatesh. All rights reserved.
           </p>
