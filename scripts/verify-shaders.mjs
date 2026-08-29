@@ -17,7 +17,10 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { resolveShader } from "@vgpu/wgsl/runtime";
-import { compute, draw, frame, init, pingPongStorage, target } from "vgpu/node";
+import {
+  compute, draw, effect, frame, init, pingPongStorage, sampler, storage, target,
+} from "vgpu/node";
+import { perspectiveCamera } from "vgpu/scene";
 
 // The real shipped parameters, not a copy — so a field that drifts out of sync
 // with the WGSL structs fails here instead of on the site. Node 22 strips the
@@ -31,6 +34,21 @@ import {
   simStatics,
   viewUniforms,
 } from "../src/lib/nebula-params.ts";
+import {
+  BYTES_PER_PARTICLE as MORPH_BYTES,
+  FLOATS_PER_PARTICLE as MORPH_FLOATS,
+  FORMATIONS,
+  SIGNATURE_TEXT,
+  TUNING as MORPH_TUNING,
+  WORKGROUP_SIZE as MORPH_WG,
+  cameraAt,
+  densityAt,
+  scheduleAt,
+  seedParticles as morphSeed,
+  signatureBox,
+  subjectScale,
+} from "../src/lib/morph-params.ts";
+import { textTargets } from "../src/lib/letterforms.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const shaderDir = join(root, "src", "shaders");
@@ -207,8 +225,205 @@ if (alive < COUNT) fail(`${COUNT - alive} particles are past their lifetime and 
 
 gpu.dispose();
 
+// A second device for the /v7 chain — the first is disposed above.
+const gpu2 = await init({ requiredLimits: { maxStorageBuffersInVertexStage: 1 } });
+
+// ------------------------------------------------ /v7 morphing field
+
+console.log("\nRendering the morphing field headlessly...");
+
+{
+  const COUNT = 4096;
+  const W = 320;
+  const H = 200;
+  const ASPECT = W / H;
+  const scale = subjectScale(ASPECT);
+
+  const src = (n) => resolved.get(relative(root, join(shaderDir, n))).wgsl;
+
+  const particles = pingPongStorage(gpu2, COUNT * MORPH_BYTES);
+  particles.read.write(morphSeed(COUNT));
+
+  const textBuffer = storage(gpu2, COUNT * 2 * 4, "read");
+  const targets = textTargets(SIGNATURE_TEXT, {
+    count: COUNT,
+    weight: 0.085,
+    ...signatureBox(ASPECT),
+  });
+  textBuffer.write(targets);
+
+  // The signature must fit the camera frustum at this aspect, or the name runs
+  // off the screen — the failure mode this check exists for.
+  const box = signatureBox(ASPECT);
+  let widest = 0;
+  let tallest = 0;
+  for (let i = 0; i < COUNT; i += 1) {
+    widest = Math.max(widest, Math.abs(targets[i * 2]));
+    tallest = Math.max(tallest, Math.abs(targets[i * 2 + 1]));
+  }
+  if (widest > box.maxHalfWidth * 1.02) {
+    fail(`signature is ${widest.toFixed(3)} wide, past its ${box.maxHalfWidth.toFixed(3)} budget`);
+  }
+  if (tallest > box.maxHalfHeight * 1.02) {
+    fail(`signature is ${tallest.toFixed(3)} tall, past its ${box.maxHalfHeight.toFixed(3)} budget`);
+  }
+
+  const simulation = compute(gpu2, src("morph-sim.wgsl"), { label: "morph-sim" });
+  const particleDraw = draw(gpu2, {
+    shader: src("morph-draw.wgsl"),
+    label: "morph-draw",
+    vertices: 6,
+    instances: COUNT,
+    blend: "premultiplied",
+  });
+
+  const F = "rgba16float";
+  const scene = target(gpu2, { size: [W, H], format: F });
+  const hw = W >> 1, hh = H >> 1, qw = W >> 2, qh = H >> 2;
+  const brightT = target(gpu2, { size: [hw, hh], format: F });
+  const nearA = target(gpu2, { size: [hw, hh], format: F });
+  const nearB = target(gpu2, { size: [hw, hh], format: F });
+  const farA = target(gpu2, { size: [qw, qh], format: F });
+  const farB = target(gpu2, { size: [qw, qh], format: F });
+  const outT = target(gpu2, { size: [W, H], format: "rgba8unorm" });
+
+  const linear = sampler(gpu2, {
+    minFilter: "linear", magFilter: "linear",
+    addressModeU: "clamp-to-edge", addressModeV: "clamp-to-edge",
+  });
+  const brightPass = effect(gpu2, src("post-bright.wgsl"), { label: "bright" });
+  const blurNearH = effect(gpu2, src("post-blur.wgsl"), { label: "near-h" });
+  const blurNearV = effect(gpu2, src("post-blur.wgsl"), { label: "near-v" });
+  const blurFarH = effect(gpu2, src("post-blur.wgsl"), { label: "far-h" });
+  const blurFarV = effect(gpu2, src("post-blur.wgsl"), { label: "far-v" });
+  const compositePass = effect(gpu2, src("post-composite.wgsl"), { label: "composite" });
+
+  const camera = perspectiveCamera({
+    fov: MORPH_TUNING.fov, aspect: ASPECT,
+    position: [0, MORPH_TUNING.cameraHeight, MORPH_TUNING.cameraDistance],
+    target: [0, 0, 0], near: 0.1, far: 40,
+  });
+
+  // Settle into the signature formation.
+  const dt = 1 / 60;
+  let clock = 0;
+  const order = [0, 1, 2, 3, 4];
+  for (let step = 0; step < 240; step += 1) {
+    const state = scheduleAt(clock, order);
+    simulation.set({
+      sim: {
+        rayOrigin: [0, 0, 0], dt, rayDirection: [0, 0, -1], time: clock,
+        count: COUNT, fromFormation: state.from, toFormation: state.to, morph: state.morph,
+        stiffness: MORPH_TUNING.stiffness, damping: MORPH_TUNING.damping,
+        turbulence: MORPH_TUNING.turbulence, noiseScale: MORPH_TUNING.noiseScale,
+        morphTurbulence: MORPH_TUNING.morphTurbulence,
+        pointerRadius: MORPH_TUNING.pointerRadius, pointerStrength: 0, pointerActive: 0,
+        scale, flareDecay: MORPH_TUNING.flareDecay, _pad0: 0, _pad1: 0,
+      },
+      src: particles.read, dst: particles.write, textTargets: textBuffer,
+    });
+    simulation.dispatch(Math.ceil(COUNT / MORPH_WG));
+    particles.swap();
+    clock += dt;
+  }
+
+  const basis = cameraAt(clock);
+  camera.set({ position: basis.eye });
+  camera.lookAt([0, 0, 0]);
+  const state = scheduleAt(clock, order);
+
+  particleDraw.set({
+    view: {
+      viewProjection: camera.viewProjection,
+      cameraRight: basis.right, spriteSize: MORPH_TUNING.spriteSize * 3,
+      cameraUp: basis.up, speedRange: MORPH_TUNING.speedRange,
+      cameraPosition: basis.eye, exposure: MORPH_TUNING.exposure,
+      colorCool: [0.83, 0.65, 0.46], fadeDistance: MORPH_TUNING.fadeDistance,
+      colorHot: [1, 0.42, 0.22], flareBoost: MORPH_TUNING.flareBoost,
+      colorFlare: [1, 0.94, 0.85],
+      opacity: MORPH_TUNING.opacity * densityAt(state.from, state.to, state.morph) * 8,
+    },
+    particles: particles.read,
+  });
+  brightPass.set({
+    scene, sceneSampler: linear,
+    bright: { threshold: MORPH_TUNING.bloomThreshold, knee: MORPH_TUNING.bloomKnee, intensity: 1, _pad: 0 },
+  });
+  blurNearH.set({ src: brightT, srcSampler: linear, blur: { direction: [1 / hw, 0], radius: 1, _pad: 0 } });
+  blurNearV.set({ src: nearA, srcSampler: linear, blur: { direction: [0, 1 / hh], radius: 1, _pad: 0 } });
+  blurFarH.set({ src: nearB, srcSampler: linear, blur: { direction: [1 / qw, 0], radius: 2, _pad: 0 } });
+  blurFarV.set({ src: farA, srcSampler: linear, blur: { direction: [0, 1 / qh], radius: 2, _pad: 0 } });
+  compositePass.set({
+    scene, bloomNear: nearB, bloomFar: farB, linearSampler: linear,
+    composite: {
+      bloomStrength: MORPH_TUNING.bloomStrength, exposure: MORPH_TUNING.compositeExposure,
+      vignette: MORPH_TUNING.vignette, grain: MORPH_TUNING.grain,
+      background: [0.06, 0.05, 0.04], time: clock,
+      aberration: MORPH_TUNING.aberration, _pad0: 0, _pad1: 0, _pad2: 0,
+    },
+  });
+
+  frame(gpu2, (f) => {
+    f.pass(scene, particleDraw);
+    f.pass(brightT, brightPass);
+    f.pass(nearA, blurNearH);
+    f.pass(nearB, blurNearV);
+    f.pass(farA, blurFarH);
+    f.pass(farB, blurFarV);
+    f.pass(outT, compositePass);
+  });
+
+  const px = new Uint8Array(await outT.read());
+  let lit = 0;
+  let peak = 0;
+  for (let i = 0; i < px.length; i += 4) {
+    const sum = px[i] + px[i + 1] + px[i + 2];
+    if (sum > 40) lit += 1;
+    peak = Math.max(peak, px[i], px[i + 1], px[i + 2]);
+  }
+  const litFraction = lit / (W * H);
+  console.log(`  post chain: ${(litFraction * 100).toFixed(1)}% lit, peak ${peak}`);
+  if (lit === 0) fail("the morph post chain produced a black frame");
+  if (peak < 40) fail(`the morph post chain is nearly black (peak ${peak})`);
+  if (litFraction > 0.97) fail("the whole morph frame is lit — bloom or composite is saturating");
+
+  // Particles must have converged onto their signature targets.
+  const after = new Float32Array(await particles.read.read());
+  if (after.some((v) => !Number.isFinite(v))) fail("morph particle state contains NaN or Infinity");
+
+  let converged = 0;
+  for (let i = 0; i < COUNT; i += 1) {
+    const o = i * MORPH_FLOATS;
+    const dx = after[o] - targets[i * 2] * scale;
+    const dy = after[o + 1] - targets[i * 2 + 1] * scale;
+    // Turbulence keeps particles jittering around the target rather than
+    // sitting exactly on it, so the tolerance is generous.
+    if (Math.hypot(dx, dy) < 0.25) converged += 1;
+  }
+  const ratio = converged / COUNT;
+  console.log(`  converged onto the signature: ${(ratio * 100).toFixed(1)}%`);
+  if (ratio < 0.85) {
+    fail(`only ${(ratio * 100).toFixed(1)}% of particles reached the signature — spring or targets wrong`);
+  }
+
+  // The schedule must visit every formation and stay in range.
+  const seen = new Set();
+  for (let t = 0; t < 200; t += 0.25) {
+    const st = scheduleAt(t, order);
+    seen.add(st.active);
+    if (st.morph < 0 || st.morph > 1) fail(`schedule produced morph ${st.morph} at t=${t}`);
+    if (!FORMATIONS[st.active]) fail(`schedule produced unknown formation ${st.active}`);
+  }
+  if (seen.size !== FORMATIONS.length) {
+    fail(`schedule only reaches ${seen.size} of ${FORMATIONS.length} formations`);
+  }
+}
+
+gpu2.dispose();
+
 if (failures > 0) {
   console.error(`\n${failures} check(s) failed.`);
   process.exit(1);
 }
+
 console.log("\nAll shader checks passed.");
