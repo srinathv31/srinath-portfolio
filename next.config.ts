@@ -6,7 +6,11 @@ const nextConfig: NextConfig = {
   turbopack: {
     rules: {
       "*.wgsl": {
-        loaders: ["@vgpu/wgsl/loader-webpack"],
+        // `minify` strips comments and mangles identifiers; the loader
+        // self-checks that renaming left no dangling reference.
+        loaders: [
+          { loader: "@vgpu/wgsl/loader-webpack", options: { minify: true } },
+        ],
         as: "*.js",
       },
     },
